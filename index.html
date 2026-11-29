@@ -405,7 +405,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 .lb{position:fixed;inset:0;z-index:100;background:rgba(8,6,14,.95);display:none;align-items:center;justify-content:center;padding:24px}
 .lb.open{display:flex}
 .lb-box{max-width:min(92vw,900px);text-align:center}
-.lb-box video,.lb-box img{max-width:100%;max-height:78vh;border-radius:16px;margin:0 auto;background:#000}
+.lb-box video,.lb-box img{max-width:100%;max-height:var(--lbh,78vh);border-radius:16px;margin:0 auto;background:#000}
 .lb-box p{margin-top:12px;font-size:18px}
 .lb-box video::-webkit-media-controls-mute-button,.lb-box video::-webkit-media-controls-volume-slider,.lb-box video::-webkit-media-controls-volume-control-container{display:none}
 .lb-x{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);font-size:20px}
@@ -1151,7 +1151,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       type: 'card',
       title: '화살 쏘기',
       desc: '날아오는 장난감 화살에 맞습니다.',
-      price: '50,000원',
+      price: '30,000원',
       isNew: true,
       video: 'videos/화살쏘기.mp4'
     },
@@ -1166,7 +1166,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     {
       type: 'card',
       title: '스케치북',
-      desc: '스케치북 위에 그림이 그려지며 캐릭터가 등장합니다.',
+      desc: '스케치북 위에 그림이 그려지며 캐릭터가 등장합니다.<br>스케치북으로 O, X를 표현할 수 있습니다!',
       price: '50,000원',
       isNew: true,
       video: 'videos/스케치북.mp4'
@@ -2293,36 +2293,44 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   $('#yr').textContent = new Date().getFullYear();
 
   /* ── 영상: 화면에 보일 때만 로드/재생 ── */
-  /* 화면에 보이는 영상 중 중앙에 가까운 것부터 최대 MAX_PLAYING개만 재생 (나머지는 가장자리에 걸친 영상) */
-  var visibleVids = [], MAX_PLAYING = (innerWidth < 700 ? 3 : 5), timerId = 0;
+  /* 화면에 많이 보이는 영상부터 최대 MAX_PLAYING개 재생. 화면 밖으로 나간 영상은 내려받기를 끊어 둠
+     (아트머그 iframe 안에서는 innerHeight·scroll 이 실제 화면과 달라 IntersectionObserver 값만 사용) */
+  var visibleVids = [], MAX_PLAYING = (innerWidth < 700 ? 4 : 8), RELEASE_MS = 2500, timerId = 0;
   function rebalance() {
     timerId = 0;
     if (lbOpen) return;
-    var mid = innerHeight / 2;
-    var ranked = visibleVids.map(function (v) {
-      var r = v.getBoundingClientRect();
-      return { v: v, d: Math.abs((r.top + r.bottom) / 2 - mid) };
-    }).sort(function (a, b) { return a.d - b.d; });
-    ranked.forEach(function (x, i) {
-      if (i < MAX_PLAYING) { if (x.v.paused) x.v.play().catch(function () {}); }
-      else if (!x.v.paused) x.v.pause();
+    visibleVids = visibleVids.filter(function (v) { return v.isConnected; });
+    visibleVids.slice().sort(function (a, b) { return (b._ratio || 0) - (a._ratio || 0); }).forEach(function (v, i) {
+      if (i < MAX_PLAYING) {
+        if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
+        if (v.paused) v.play().catch(function () {});
+      } else if (!v.paused) v.pause();
     });
   }
   function schedule() { if (!timerId) timerId = setTimeout(rebalance, 60); }
+  function release(v) {
+    v._release = 0;
+    if (!v.dataset.src || !v.getAttribute('src')) return;
+    v.removeAttribute('src'); v.load();
+  }
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       var v = e.target;
+      v._ratio = e.intersectionRatio;
       if (e.isIntersecting) {
-        if (!v.src && v.dataset.src) v.src = v.dataset.src;
+        clearTimeout(v._release); v._release = 0;
         if (visibleVids.indexOf(v) < 0) visibleVids.push(v);
       } else {
         v.pause();
         visibleVids = visibleVids.filter(function (x) { return x !== v; });
+        if (!v._release) v._release = setTimeout(release, RELEASE_MS, v);
       }
     });
     schedule();
-  }, { rootMargin: '150px', threshold: .12 });
+  }, { rootMargin: '150px', threshold: [0, .12, .35, .6, .85, 1] });
   addEventListener('scroll', schedule, { passive: true });
+  /* 멈춘 영상은 주기적으로 다시 재생 */
+  setInterval(function () { if (!document.hidden) rebalance(); }, 1500);
   function watch(root) { $$('video:not([data-cfsrc])', root).forEach(function (v) { io.observe(v); }); }
 
   /* 소리 전부 차단: 어떤 영상이든 재생/볼륨 변경 시 즉시 음소거 */
@@ -2495,13 +2503,14 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── API 목록 ── */
   var SEC_ORDER = ['특수 API', '팬 캐릭터 API', '2D 손', '기본 API', '캐릭터 필터'];
-  var TOP = ['무대 공연', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '대포 발사', '운세 뽑기'];
+  var TOP = ['무대 공연', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '운세 뽑기'];
+  var LOW = { '화살 쏘기': 2, '스케치북': 3 };   /* 불꽃놀이 바로 위로 내림 */
   function sectionOf(it) {
     if (/^팬 캐릭터/.test(it.title)) return '팬 캐릭터 API';
     if (it.section) return it.section;
     return parseInt(String(it.price).replace(/[^0-9]/g, ''), 10) <= 20000 ? '기본 API' : '특수 API';
   }
-  function topRank(it) { if (it.last) return TOP.length + 10; if (it.title === '불꽃놀이') return TOP.length + 5; var r = TOP.indexOf(it.title); return r !== -1 ? r : TOP.length; }
+  function topRank(it) { if (it.last) return TOP.length + 10; if (LOW[it.title]) return TOP.length + LOW[it.title]; if (it.title === '불꽃놀이') return TOP.length + 5; var r = TOP.indexOf(it.title); return r !== -1 ? r : TOP.length; }
   var SWAP_POS = { '4컷 사진': '불태우기' };   /* 4컷 사진은 불태우기가 있던 자리에 */
   var BASE = API_ITEMS.map(function (it, i) { return { it: it, i: i }; });
   var ORDERED = BASE.slice();
@@ -2514,6 +2523,12 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var ka = posKey(a), kb = posKey(b);
     return (SEC_ORDER.indexOf(sectionOf(a.it)) - SEC_ORDER.indexOf(sectionOf(b.it))) || (topRank(a.it) - topRank(b.it)) || ((kb.it.isNew ? 1 : 0) - (ka.it.isNew ? 1 : 0)) || (ka.i - kb.i);
   });
+  /* 대포 발사는 번개 맞기 바로 뒤 */
+  (function () {
+    var find = function (t) { for (var k = 0; k < ORDERED.length; k++) if (ORDERED[k].it.title === t) return k; return -1; };
+    var c = find('대포 발사'); if (c < 0 || find('번개 맞기') < 0) return;
+    var en = ORDERED.splice(c, 1)[0]; ORDERED.splice(find('번개 맞기') + 1, 0, en);
+  })();
   function renderApi() {
     SW = {};
     var last = '', html = '', seen = [];
@@ -2587,6 +2602,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     $$('.cf-item video', box).forEach(function (v) {
       var i = +v.parentNode.dataset.cfi, d = Math.abs(i - s.i); d = Math.min(d, s.n - d);
       if (box.dataset.vis && d <= 1 && !v.getAttribute('src')) v.src = v.dataset.cfsrc;
+      else if (!box.dataset.vis && v.getAttribute('src')) { v.removeAttribute('src'); v.load(); }
       if (box.dataset.vis && d === 0 && !lbOpen) v.play().catch(function () {});
       else v.pause();
     });
@@ -2616,7 +2632,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var card = b.closest('[data-sl]'), it = PROP_ITEMS[+card.dataset.sl], n = it.slides.length;
     var i = (+card.dataset.i + +b.dataset.slgo + n) % n; card.dataset.i = i;
     var sl = it.slides[i], v = $('video', card);
-    v.src = enc(sl.video); v.style.objectFit = sl.fit || 'cover'; v.load(); v.play().catch(function () {});
+    v.dataset.src = enc(sl.video); v.src = v.dataset.src; v.style.objectFit = sl.fit || 'cover'; v.load(); v.play().catch(function () {});
     $('.sl-count', card).textContent = (i + 1) + ' / ' + n;
   }, true);
   (function () {
@@ -2680,10 +2696,30 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   renderPf();
 
   /* ── 라이트박스 ── */
-  function openLb(html) { lbOpen = true; $$('video').forEach(function (v) { v.pause(); }); $('#lbm').innerHTML = html; $('#lb').classList.add('open'); document.body.style.overflow = 'hidden';
+  /* 아트머그 iframe 은 문서 전체 높이라서, 확대 창을 '지금 화면에 보이는 영역'에 맞춘다 */
+  var lbTimer = 0, lbClickY = 0;
+  document.addEventListener('click', function (e) { if (!e.target.closest('#lb')) lbClickY = e.pageY; }, true);
+  function lbArea(top, height) {
+    var lb = $('#lb');
+    lb.style.top = top + 'px'; lb.style.bottom = 'auto'; lb.style.height = height + 'px';
+    lb.style.setProperty('--lbh', Math.max(120, height - 110) + 'px');
+  }
+  function lbPlace() {
+    new IntersectionObserver(function (es, ob) {
+      ob.disconnect();
+      var r = es[0].intersectionRect;
+      if (lbOpen && r.height > 80) lbArea(r.top, r.height);
+    }).observe(document.body);
+  }
+  function openLb(html) { lbOpen = true;
+    if (window.self !== window.top) {
+      var h = Math.min(700, screen.availHeight * .7);
+      lbArea(Math.max(0, lbClickY - h / 2), h); lbPlace();
+      clearInterval(lbTimer); lbTimer = setInterval(lbPlace, 250);
+    } $$('video').forEach(function (v) { v.pause(); }); $('#lbm').innerHTML = html; $('#lb').classList.add('open'); document.body.style.overflow = 'hidden';
     var lv = $('#lbm video'); if (lv) { lv.muted = true; lv.volume = 0; lv.addEventListener('volumechange', function () { if (!lv.muted) lv.muted = true; }); } }
   function closeLb() {
-    $('#lb').classList.remove('open'); $('#lbm').innerHTML = ''; document.body.style.overflow = '';
+    clearInterval(lbTimer); $('#lb').classList.remove('open'); $('#lbm').innerHTML = ''; document.body.style.overflow = '';
     lbOpen = false;
     /* 닫으면 화면에 보이는 영상만 다시 재생 */
     $$('video').forEach(function (v) { if (v.dataset.cfsrc) return; if (v.autoplay) v.play().catch(function () {}); else { io.unobserve(v); io.observe(v); } });
@@ -3060,7 +3096,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       {
         title: "화살 쏘기",
         desc: "날아오는 장난감 화살에 맞습니다.",
-        price: "50,000"
+        price: "30,000"
       },
       {
         title: "불태우기",
@@ -3069,7 +3105,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       },
       {
         title: "스케치북",
-        desc: "스케치북 위에 그림이 그려지며 캐릭터가 등장합니다.",
+        desc: "스케치북 위에 그림이 그려지며 캐릭터가 등장합니다. 스케치북으로 O, X를 표현할 수 있습니다!",
         price: "50,000"
       },
       {
