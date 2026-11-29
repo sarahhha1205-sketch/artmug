@@ -214,6 +214,11 @@ details.props[open] summary::after{content:"－"}
 .cf-item{position:absolute;left:50%;top:50%;width:310px;height:370px;margin:-185px 0 0 -155px;border-radius:26px;overflow:hidden;background:#0b0912;border:1px solid var(--line);box-shadow:0 26px 60px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;cursor:pointer;will-change:transform}
 .cf-item.is-center{border-color:rgba(196,168,255,.55);cursor:zoom-in}
 .cf-item img{-webkit-user-drag:none}
+.cf-vid .cf-stage{height:380px}
+.cf-vid .cf-item{width:560px;height:315px;margin:-158px 0 0 -280px}
+.cf-vid .cf-item video{width:100%;height:100%;display:block}
+.cf-vid .cf-thumb img{object-fit:cover;padding:0}
+@media (max-width:600px){.cf.cf-vid .cf-stage{height:220px}.cf.cf-vid .cf-item{width:280px;height:158px;margin:-79px 0 0 -140px}}
 .cf-btn{position:absolute;top:50%;z-index:200;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgba(13,11,20,.72);border:1px solid var(--line);display:grid;place-items:center;padding:0;transition:.2s}
 .cf-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .cf-btn:hover{border-color:var(--brand2);background:rgba(139,124,246,.3)}
@@ -1460,13 +1465,16 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     ]
   };
 
+  var RIG_DESC = '팬 캐릭터 제작 시 간단한 리깅을 추가해 움직이게 해 드립니다.';
+
   var PROP_ITEMS = [
     FANCHAR_GALLERY,
-    { label: '팬캐릭터 간단 리깅', desc: '팬 캐릭터 제작 시 간단한 리깅을 추가해 움직이게 해 드립니다.', price: '+30,000원', video: 'videos/유리병박쥐_애니메이션.mp4', slides: [
-      { video: 'videos/유리병박쥐_애니메이션.mp4' },
-      { video: 'Port/모찌별팬캐릭터.mp4' },
-      { video: 'Port/고양이신부.mp4', fit: 'contain' },
-      { video: 'Port/하트곰팬캐릭터.mp4' }
+    { type: 'swipe', key: 'rig-gallery', title: '팬캐릭터 간단 리깅', price: '+30,000원', chips: [], titleMode: 'static', variants: [
+      { label: '팬캐릭터 리깅1', desc: RIG_DESC, video: 'videos/유리병박쥐_애니메이션.mp4', image: 'image/rig_thumb1.png' },
+      { label: '팬캐릭터 리깅2', desc: RIG_DESC, video: 'Port/모찌별팬캐릭터.mp4', image: 'image/rig_thumb2.png' },
+      { label: '팬캐릭터 리깅3', desc: RIG_DESC, video: 'Port/고양이신부.mp4', image: 'image/rig_thumb3.png', fit: 'contain' },
+      { label: '팬캐릭터 리깅4', desc: RIG_DESC, video: 'Port/하트곰팬캐릭터.mp4', image: 'image/rig_thumb4.png' },
+      { label: '팬캐릭터 리깅5', desc: RIG_DESC, video: 'Port/몽돌팬캐릭터.mp4', image: 'image/rig_thumb5.png' }
     ] },
     { label: '팬캐릭터 애니메이션', desc: '팬캐릭터 커스텀 애니메이션 제작이 가능합니다.', price: '+30,000원', video: 'Port/토끼타자_등장.mp4', slides: [
       { video: 'Port/토끼타자_등장.mp4' },
@@ -2308,7 +2316,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     schedule();
   }, { rootMargin: '150px', threshold: .12 });
   addEventListener('scroll', schedule, { passive: true });
-  function watch(root) { $$('video', root).forEach(function (v) { io.observe(v); }); }
+  function watch(root) { $$('video:not([data-cfsrc])', root).forEach(function (v) { io.observe(v); }); }
 
   /* 소리 전부 차단: 어떤 영상이든 재생/볼륨 변경 시 즉시 음소거 */
   function hush(e) { var v = e.target; if (v && v.tagName === 'VIDEO') { v.muted = true; v.volume = 0; } }
@@ -2524,20 +2532,23 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   /* ── 팬캐릭터 · PROP: 커버플로우 슬라이드 ── */
   var CF = {};
   function cfHtml(it, key) {
-    var vs = it.variants.filter(function (v) { return v.image; });
+    var vs = it.variants.filter(function (v) { return v.image || v.video; });
+    var vid = vs.some(function (v) { return v.video; });
     CF[key] = { n: vs.length, i: 0, vs: vs, it: it };
     var items = vs.map(function (v, i) {
+      if (v.video) return '<div class="cf-item" data-cfi="' + i + '"><video data-cfsrc="' + enc(v.video) + '" poster="' + enc(v.image) + '" muted loop playsinline preload="none" style="object-fit:' + (v.fit || 'cover') + '"></video></div>';
       return '<div class="cf-item" data-cfi="' + i + '"><div class="imgbox"><img class="ifg" src="' + enc(v.image) + '" alt="' + T(v.label || '') + '" loading="lazy" draggable="false"></div></div>';
     }).join('');
     var thumbs = '<div class="cf-thumbs">' + vs.map(function (v, i) { return '<button type="button" class="cf-thumb' + (i ? '' : ' on') + '" data-cft="' + i + '" aria-label="' + (i + 1) + '"><img src="' + enc(v.image) + '" alt="" loading="lazy" draggable="false"></button>'; }).join('') + '</div>';
     var dots = false ? '<div class="cf-dots">' + vs.map(function (_, i) { return '<span class="cf-dot' + (i ? '' : ' on') + '"></span>'; }).join('') + '</div>' : '';
-    return '<div class="cf" data-cf="' + key + '"><div class="cf-head"><h3>' + T(it.title) + '</h3>' + (it.price ? '<div class="cf-price">' + fmtPrice(it.price) + '</div>' : '') + '<p>' + T(it.variants[0].desc) + '</p></div>'
+    return '<div class="cf' + (vid ? ' cf-vid' : '') + '" data-cf="' + key + '"><div class="cf-head"><h3>' + T(it.title) + '</h3>' + (it.price ? '<div class="cf-price">' + fmtPrice(it.price) + '</div>' : '') + '<p>' + T(it.variants[0].desc) + '</p></div>'
       + '<div class="cf-stage"><button class="cf-btn prev" data-cfgo="-1" aria-label="이전"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="cf-btn next" data-cfgo="1" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' + items + '</div>'
       + '<div class="cf-meta"><div class="cf-label" data-cfl></div><div class="cf-count" data-cfc></div></div>' + dots + thumbs + '</div>';
   }
   function cfUpdate(box) {
     var s = CF[box.dataset.cf], n = s.n, half = n / 2;
-    var step = innerWidth <= 600 ? 118 : 205;
+    var vid = box.classList.contains('cf-vid');
+    var step = innerWidth <= 600 ? (vid ? 150 : 118) : (vid ? 340 : 205);
     $$('.cf-item', box).forEach(function (el, i) {
       var d = i - s.i; if (d > half) d -= n; if (d < -half) d += n;
       var ad = Math.abs(d), center = d === 0, show = ad <= 3;
@@ -2547,15 +2558,30 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       el.style.filter = center ? 'none' : 'brightness(' + Math.max(.45, 1 - ad * .2) + ')';
       el.style.pointerEvents = show ? 'auto' : 'none';
       el.classList.toggle('is-center', center);
-      if (center) { el.setAttribute('data-zoom-img', enc(s.vs[i].image)); el.setAttribute('data-zoom-title', T(s.vs[i].label || '')); }
-      else { el.removeAttribute('data-zoom-img'); el.removeAttribute('data-zoom-title'); }
+      var za = s.vs[i].video ? 'data-zoom-video' : 'data-zoom-img';
+      if (center) { el.setAttribute(za, enc(s.vs[i].video || s.vs[i].image)); el.setAttribute('data-zoom-title', s.vs[i].video ? T(s.it.title) : T(s.vs[i].label || '')); }
+      else { el.removeAttribute(za); el.removeAttribute('data-zoom-title'); }
     });
     var v = s.vs[s.i], meaningful = v.label && !/^팬캐릭터/.test(v.label);
     $('[data-cfl]', box).textContent = meaningful ? T(v.label) : '';
     $('[data-cfc]', box).textContent = (s.i + 1) + ' / ' + n;
     $$('.cf-dot', box).forEach(function (el, i) { el.classList.toggle('on', i === s.i); });
     $$('.cf-thumb', box).forEach(function (el, i) { el.classList.toggle('on', i === s.i); });
+    cfPlay(box);
   }
+  /* 영상 갤러리: 화면에 보일 때 가운데 영상만 재생 */
+  function cfPlay(box) {
+    var s = CF[box.dataset.cf]; if (!s || !box.classList.contains('cf-vid')) return;
+    $$('.cf-item video', box).forEach(function (v) {
+      var i = +v.parentNode.dataset.cfi, d = Math.abs(i - s.i); d = Math.min(d, s.n - d);
+      if (box.dataset.vis && d <= 1 && !v.getAttribute('src')) v.src = v.dataset.cfsrc;
+      if (box.dataset.vis && d === 0 && !lbOpen) v.play().catch(function () {});
+      else v.pause();
+    });
+  }
+  var cfIo = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) e.target.dataset.vis = '1'; else delete e.target.dataset.vis; cfPlay(e.target); });
+  }, { rootMargin: '150px', threshold: .12 });
   function cfGo(box, i) { var s = CF[box.dataset.cf]; s.i = (i + s.n) % s.n; cfUpdate(box); }
   function renderProps() {
     CF = {};
@@ -2568,7 +2594,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       }
       return h;
     }).join('');
-    $$('#propList .cf').forEach(cfUpdate);
+    $$('#propList .cf').forEach(function (b) { cfUpdate(b); cfIo.observe(b); });
     watch($('#propList')); hsInit($('#propList'));
   }
   renderProps();
@@ -2648,7 +2674,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     $('#lb').classList.remove('open'); $('#lbm').innerHTML = ''; document.body.style.overflow = '';
     lbOpen = false;
     /* 닫으면 화면에 보이는 영상만 다시 재생 */
-    $$('video').forEach(function (v) { if (v.autoplay) v.play().catch(function () {}); else { io.unobserve(v); io.observe(v); } });
+    $$('video').forEach(function (v) { if (v.dataset.cfsrc) return; if (v.autoplay) v.play().catch(function () {}); else { io.unobserve(v); io.observe(v); } });
+    $$('#propList .cf-vid').forEach(cfPlay);
   }
   document.addEventListener('click', function (e) {
     var z = e.target.closest('[data-zoom-img],[data-zoom-video]'); if (!z) return;
