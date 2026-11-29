@@ -214,11 +214,11 @@ details.props[open] summary::after{content:"－"}
 .cf-item{position:absolute;left:50%;top:50%;width:310px;height:370px;margin:-185px 0 0 -155px;border-radius:26px;overflow:hidden;background:#0b0912;border:1px solid var(--line);box-shadow:0 26px 60px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;cursor:pointer;will-change:transform}
 .cf-item.is-center{border-color:rgba(196,168,255,.55);cursor:zoom-in}
 .cf-item img{-webkit-user-drag:none}
-.cf-vid .cf-stage{height:380px}
-.cf-vid .cf-item{width:560px;height:315px;margin:-158px 0 0 -280px}
+.cf-vid .cf-stage{--w:min(800px,calc(100vw - 120px));height:calc(var(--w) * .5625 + 50px)}
+.cf-vid .cf-item{width:var(--w);height:calc(var(--w) * .5625);margin:calc(var(--w) * -.28125) 0 0 calc(var(--w) * -.5)}
 .cf-vid .cf-item video{width:100%;height:100%;display:block}
 .cf-vid .cf-thumb img{object-fit:cover;padding:0}
-@media (max-width:600px){.cf.cf-vid .cf-stage{height:220px}.cf.cf-vid .cf-item{width:280px;height:158px;margin:-79px 0 0 -140px}}
+@media (max-width:600px){.cf.cf-vid .cf-stage{--w:calc(100vw - 64px)}}
 .cf-btn{position:absolute;top:50%;z-index:200;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgba(13,11,20,.72);border:1px solid var(--line);display:grid;place-items:center;padding:0;transition:.2s}
 .cf-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .cf-btn:hover{border-color:var(--brand2);background:rgba(139,124,246,.3)}
@@ -1426,6 +1426,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     chips: [],
     titleMode: 'static',
     variants: [
+      { label: '팬캐릭터25', desc: FANCHAR_DESC, image: 'image/팬캐릭터주먹밥고양이.png', fit: 'contain' },
       { label: '팬캐릭터10', desc: FANCHAR_DESC, image: 'image/팬캐릭터10.png' },
       { label: '팬캐릭터11', desc: FANCHAR_DESC, image: 'image/01번.png' },
       { label: '팬캐릭터12', desc: FANCHAR_DESC, image: 'image/사과쨈님팬캐릭터.png' },
@@ -1474,7 +1475,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       { label: '팬캐릭터 리깅2', desc: RIG_DESC, video: 'Port/모찌별팬캐릭터.mp4', image: 'image/rig_thumb2.png' },
       { label: '팬캐릭터 리깅3', desc: RIG_DESC, video: 'Port/고양이신부.mp4', image: 'image/rig_thumb3.png', fit: 'contain' },
       { label: '팬캐릭터 리깅4', desc: RIG_DESC, video: 'Port/하트곰팬캐릭터.mp4', image: 'image/rig_thumb4.png' },
-      { label: '팬캐릭터 리깅5', desc: RIG_DESC, video: 'Port/몽돌팬캐릭터.mp4', image: 'image/rig_thumb5.png' }
+      { label: '팬캐릭터 리깅5', desc: RIG_DESC, video: 'Port/몽돌팬캐릭터.mp4', image: 'image/rig_thumb5.png' },
+      { label: '팬캐릭터 리깅6', desc: RIG_DESC, video: 'Port/쥐이팬캐릭터.mp4', image: 'image/rig_thumb6.png' }
     ] },
     { label: '팬캐릭터 애니메이션', desc: '팬캐릭터 커스텀 애니메이션 제작이 가능합니다.', price: '+30,000원', video: 'Port/토끼타자_등장.mp4', slides: [
       { video: 'Port/토끼타자_등장.mp4' },
@@ -2549,6 +2551,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var s = CF[box.dataset.cf], n = s.n, half = n / 2;
     var vid = box.classList.contains('cf-vid');
     var step = innerWidth <= 600 ? (vid ? 150 : 118) : (vid ? 340 : 205);
+    if (vid) { var one = box.querySelector('.cf-item'); if (one && one.offsetWidth) step = Math.round(one.offsetWidth * .55); }
     $$('.cf-item', box).forEach(function (el, i) {
       var d = i - s.i; if (d > half) d -= n; if (d < -half) d += n;
       var ad = Math.abs(d), center = d === 0, show = ad <= 3;
