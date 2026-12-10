@@ -127,6 +127,7 @@ section.block{padding:110px 0}
 /* API / PROP 카드 */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:stretch}
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card.wide{grid-column:1/-1}
 .api-sec-title{grid-column:1/-1;font-size:26px;margin:34px 0 4px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .api-sec-title:first-child{margin-top:12px}
 .card{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);transition:.3s}
@@ -749,7 +750,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       title: '메이드 카페 API',
       section: '맵형 API',
       desc: '메이드 카페 맵이 포함된 API입니다.<br>음식 서빙 / 체키 이벤트 / 춤추기 이벤트 / 인사 이벤트가 포함되어 있습니다.',
-      price: '가격 문의',
+      price: '150,000원',
+      wide: true,
       isNew: true,
       titleMode: 'static',
       chips: [],
@@ -2535,7 +2537,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var vs = single ? [it.variants[0]] : it.variants;
     var thumbs = !single && it.variants.every(function (v) { return !!v.image; });
     SW[key] = { it: it, n: vs.length, i: 0 };
-    return '<article class="card" data-sw="' + key + '">' + badges(it)
+    return '<article class="card' + (it.wide ? ' wide' : '') + '" data-sw="' + key + '">' + badges(it)
       + '<div class="media">' + vs.map(function (v, i) { return '<div class="slide' + (i ? '' : ' on') + '">' + mediaHtml(v, v.label) + '</div>'; }).join('')
       + (vs.length > 1 ? '<div class="arrows"><button class="prev" data-go="-1" aria-label="이전">‹</button><button class="next" data-go="1" aria-label="다음">›</button></div><span class="counter"><b data-cur>1</b> / ' + vs.length + '</span>' : '')
       + '</div><div class="body"><div class="head"><h3 data-t>' + slideTitle(it, 0) + '</h3>' + priceHtml(slidePrice(it, 0)) + '</div>'
@@ -2950,7 +2952,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       {
         title: "메이드 카페 API",
         desc: "메이드 카페 맵이 포함된 API입니다. 음식 서빙 / 체키 이벤트 / 춤추기 이벤트 / 인사 이벤트가 포함되어 있습니다.",
-        price: "가격 문의"
+        price: "150,000원"
       }
     ],
     "api-fan": [
