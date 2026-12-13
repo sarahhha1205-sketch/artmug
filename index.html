@@ -1412,6 +1412,14 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     },
     {
       type: 'card',
+      title: '하트 보글팡',
+      desc: '캐릭터 주변에 하트방울이 보글보글 올라와 팡! 터집니다.',
+      price: '30,000원',
+      isNew: true,
+      video: 'videos/하트보글팡.mp4'
+    },
+    {
+      type: 'card',
       title: '포스트잇 붙이기',
       desc: '캐릭터가 원하는 부위에 포스트잇을 붙일 수 있습니다.<br>포스트잇 색, 폰트, 글자색을 바꿀 수 있습니다.',
       price: '30,000원',
@@ -2294,21 +2302,21 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     {
       title: '김막댕님 팬 캐릭터 따라다니기 API',
       category: '와루도 3D API',
-      group: '팬 캐릭터 따라다니기',
+      group: '팬캐릭터 따라다니기',
       date: '2026.09',
       video: 'Port/김막댕님팬캐릭터따라.mp4'
     },
     {
       title: '팬 캐릭터 따라다니기 API',
       category: '와루도 3D API',
-      group: '팬 캐릭터 따라다니기',
+      group: '팬캐릭터 따라다니기',
       date: '2026.10',
       video: 'Port/팬캐릭터따라다니기.mp4'
     },
     {
       title: '팬 캐릭터 통통 API',
       category: '와루도 3D API',
-      group: '팬 캐릭터 통통',
+      group: '팬캐릭터 통통',
       date: '2026.10',
       video: 'Port/팬캐릭터통통.mp4'
     },
@@ -2357,7 +2365,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     {
       title: '차원랑님 팬 캐릭터 망치 API',
       category: 'Live2D API',
-      group: '팬 캐릭터 망치',
+      group: '머리쾅 (망치)',
       date: '2026.09',
       video: 'Port2D/차원랑2D뿅망치.mp4'
     },
@@ -2393,7 +2401,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     },
   ];
 
-  var PORTFOLIO_GROUP_ORDER = ['팬캐릭터 뽀뽀', '윙크', '던지기', '물음표', '자동 잠자기', '쓰다듬기', '머리쾅 (망치)', '와르르', '커스텀 제작'];
+  var PORTFOLIO_GROUP_ORDER = ['팬캐릭터 뽀뽀', '팬캐릭터 볼 당기기', '팬캐릭터 따라다니기', '팬캐릭터 통통', '윙크', '던지기', '물음표', '자동 잠자기', '쓰다듬기', '머리쾅 (망치)', '머리쾅 (무게추)', '와르르', '붙이기', '물맞기', '날아가기', '아봉', '안경 자물쇠', '카드 뽑기', '마법소녀 변신', '악마 소환', '무대 공연', '댄스 챌린지', '커스텀 제작'];
 
 </script>
 <script>
@@ -2425,7 +2433,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     '윙크': 'Wink', '던지기': 'Throw', '물음표': 'Question Mark', '자동 잠자기': 'Auto Sleep', '쓰다듬기': 'Head Pat', '와르르': 'Downpour',
     '붙이기': 'Stick-on', '물맞기': 'Water Splash', '날아가기': 'Fly Away', '머리쾅 (망치)': 'Head Bonk (Hammer)', '머리쾅 (무게추)': 'Head Bonk (Weight)', '안경 자물쇠': 'Padlocked Glasses',
     '천사 / 악마 변신': 'Angel / Demon Transformation', '커스텀': 'Custom', '팬 캐릭터 망치': 'Fan Character Hammer',
-    '팬 캐릭터 따라다니기': 'Fan Character Follow', '콧물 주르륵': 'Dripping Nose', '아봉': 'Mouth Cover', '오리지널 소품': 'Original Prop'
+    '팬캐릭터 따라다니기': 'Fan Character Follow', '팬캐릭터 통통': 'Fan Character Bounce', '팬캐릭터 볼 당기기': 'Fan Character Cheek Pull', '하트 보글팡': 'Heart Bubble Pop', '콧물 주르륵': 'Dripping Nose', '아봉': 'Mouth Cover', '오리지널 소품': 'Original Prop'
   };
   function T(s) {
     if (lang !== 'en' || s == null) return s;
@@ -3362,6 +3370,11 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       {
         title: "뽀뽀 하트팡",
         desc: "캐릭터가 뽀뽀하면 입에서 하트방울이 나와 팡! 터집니다.",
+        price: "30,000"
+      },
+      {
+        title: "하트 보글팡",
+        desc: "캐릭터 주변에 하트방울이 보글보글 올라와 팡! 터집니다.",
         price: "30,000"
       },
       {
