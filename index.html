@@ -1298,8 +1298,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       vts: true,
       warudoSingle: true,
       variants: [
-        { label: '쓰다듬기', desc: '캐릭터의 머리를 쓰다듬어줍니다.', video: VIDEO_PAT, vtsVideo: '2D/쓰담.mp4' },
-        { label: '쓰다듬기', desc: '캐릭터의 머리를 쓰다듬어줍니다.', video: VIDEO_PAT, vtsVideo: '2D/쓰담2.mp4' }
+        { label: '쓰다듬기', desc: '캐릭터의 머리를 쓰다듬어줍니다.', video: VIDEO_PAT, vtsVideo: '2D/쓰담.mp4', vtsZoom: 1.6, vtsPanY: 14 }
       ],
       titleMode: 'static',
       chips: ['쓰다듬는 손의 색상 변경 가능', '상호작용 표정 설정 가능', '표정 (핫키) 연동 가능', 'PROP'],
@@ -2516,7 +2515,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     if (plat === 'vts') { if (m.vtsVideos && m.vtsVideos.length) v = m.vtsVideos[0]; else if (m.vtsVideo) v = m.vtsVideo; }
     var st = 'object-position:' + (m.objectPosition || 'center') + ';object-fit:' + (m.fit || 'cover');
     if (m.letterboxColor || m.fit === 'contain') st += ';background:' + (m.letterboxColor || '#0b0912');
-    var z = m.zoom || 1, px = m.panX || 0, py = m.panY || 0;
+    var vz = plat === 'vts' && m.vtsZoom;
+    var z = vz || m.zoom || 1, px = vz ? (m.vtsPanX || 0) : (m.panX || 0), py = vz ? (m.vtsPanY || 0) : (m.panY || 0);
     if (z !== 1 || px || py) st += ';transform:scale(' + z + ') translate(' + px + '%,' + py + '%)';
     if (v) return '<video data-src="' + enc(v) + '" muted loop playsinline preload="none" style="' + st + '"></video>';
     if (m.image) return '<div class="imgbox"><img class="ifg" src="' + enc(m.image) + '" alt="' + T(label || '') + '" loading="lazy"></div>';
