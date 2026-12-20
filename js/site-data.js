@@ -700,6 +700,13 @@
       video: 'videos/마법소녀변신.mp4'
     },
     {
+      title: '순진님 팬캐릭터 뽀뽀 API',
+      category: '와루도 3D API',
+      group: '팬캐릭터 뽀뽀',
+      date: '2026.11',
+      video: 'Port/순진님_팬캐릭터뽀뽀_와루도.mp4'
+    },
+    {
       title: '나들희님 팬캐릭터 뽀뽀 API',
       category: '와루도 3D API',
       group: '팬캐릭터 뽀뽀',
