@@ -751,6 +751,15 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   var API_ITEMS = [
     {
+      type: 'card',
+      title: '루돌프 썰매 끌기 API',
+      section: '시즌 API',
+      desc: '루돌프가 끄는 썰매를 타고 겨울 밤하늘을 날아가는 시즌 API입니다.',
+      price: '50,000원',
+      isNew: true,
+      video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/rudolph_20261220.mp4'
+    },
+    {
       type: 'swipe',
       title: '메이드 카페 API',
       section: '맵형 API',
@@ -2410,6 +2419,9 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── 한/영 전환 ── (사전에 없는 문구는 한글 그대로 표시) */
   var EN = {
+    "시즌 API": "Seasonal API",
+    "루돌프 썰매 끌기 API": "Rudolph Sleigh Ride API",
+    "루돌프가 끄는 썰매를 타고 겨울 밤하늘을 날아가는 시즌 API입니다.": "A seasonal API: ride a sleigh pulled by Rudolph through the winter night sky.",
     '소리 켜기': 'Sound on', '소리 끄기': 'Sound off',
     "Iris Out 레제 챌린지": "Iris Out (Reze Challenge)",
     "귀여워서 미안해": "Sorry for Being Cute",
@@ -2681,7 +2693,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function hsInit(root) { $$('.hs', root).forEach(hsUpdate); }
 
   /* ── API 목록 ── */
-  var SEC_ORDER = ['맵형 API', '특수 API', '팬 캐릭터 API', '2D 손', '기본 API', '캐릭터 필터'];
+  var SEC_ORDER = ['시즌 API', '맵형 API', '특수 API', '팬 캐릭터 API', '2D 손', '기본 API', '캐릭터 필터'];
   var TOP = ['아이돌 무대', '하트 무대', '네온 무대', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '운세 뽑기'];
   var LOW = { '화살 쏘기': 2, '스케치북': 3 };   /* 불꽃놀이 바로 위로 내림 */
   function sectionOf(it) {
@@ -3057,6 +3069,14 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 <script>
 (function () {
   var PRICE_ITEMS = {
+    "api-season": [
+      {
+        title: "루돌프 썰매 끌기 API",
+        desc: "루돌프가 끄는 썰매를 타고 겨울 밤하늘을 날아가는 시즌 API입니다.",
+        price: "50,000",
+        warudoOnly: true
+      }
+    ],
     "api-map": [
       {
         title: "메이드 카페 API",
@@ -3438,6 +3458,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       { id: "file", label: "파일 전달 (숙련자)" }
     ],
     categories: [
+      { key: "api-season", label: "시즌 API" },
       { key: "api-map", label: "맵형 API" },
       { key: "api-hand", label: "2D 손 추가" },
       { key: "api-fan", label: "팬 캐릭터 API" },
@@ -3757,7 +3778,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var note = form.elements.note ? form.elements.note.value.trim() : "";
     var selectedApis = getSelectedApis();
     var apiEntries = selectedApis.filter(function (entry) {
-      return entry.category === "api-map" || entry.category === "api-hand" || entry.category === "api-fan" || entry.category === "api-basic" || entry.category === "api-custom";
+      return entry.category === "api-season" || entry.category === "api-map" || entry.category === "api-hand" || entry.category === "api-fan" || entry.category === "api-basic" || entry.category === "api-custom";
     });
     var propEntries = selectedApis.filter(function (entry) {
       return entry.category === "prop-production";
