@@ -198,12 +198,9 @@ details.props[open] summary::after{content:"－"}
 .pf-group{margin-top:56px}
 .pf-group h3{font-size:24px;padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-.pgrid.carousel{display:flex;overflow-x:auto;gap:20px;padding:2px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--brand2) transparent;touch-action:pan-x}
-.pgrid.carousel .pcard{flex:0 0 calc(50% - 10px);min-width:0;scroll-snap-align:start}
-.pf-scroll{display:flex;justify-content:flex-end;gap:8px;margin:-10px 0 14px}
-.pf-scroll button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);font-size:22px;line-height:1}
-.pf-scroll button:hover{border-color:var(--brand2);background:rgba(139,124,246,.2)}
-@media(max-width:600px){.pgrid.carousel .pcard{flex-basis:88%}}
+.pgrid.carousel{display:flex;overflow-x:auto;gap:0;padding:2px;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}.pgrid.carousel::-webkit-scrollbar{display:none}
+.pf-carousel{position:relative}.pgrid.carousel .pcard{flex:0 0 100%;min-width:0;scroll-snap-align:start}.pgrid.carousel .pcard.wide .pmedia{aspect-ratio:1/1}
+.pf-scroll{position:absolute;inset:0;z-index:4;pointer-events:none}.pf-scroll button{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(25,22,34,.62);color:#fff;font-size:24px;line-height:1;pointer-events:auto}.pf-scroll button:first-child{left:12px}.pf-scroll button:nth-child(2){right:12px}.pf-scroll .pf-count{position:absolute;right:14px;bottom:12px;padding:3px 9px;border-radius:99px;background:rgba(25,22,34,.62);color:#fff;font-size:13px;pointer-events:none}.pf-card-title{padding-top:12px}
 .pcard{cursor:pointer}
 .pcard.wide{grid-column:1/-1}
 .pcard.wide .pmedia{aspect-ratio:16/9}
@@ -1612,9 +1609,10 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       { label: '팬캐릭터 리깅9', desc: RIG_DESC, video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_f85511def7.mp4', image: 'image/rig_thumb9.png', poster: 'image/rig_poster9.jpg', publishAt: '2027-01-14T00:00:00+09:00' },
       { label: '팬캐릭터 리깅10', desc: RIG_DESC, video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_906ce40b34.mp4', image: 'image/rig_thumb10.png', poster: 'image/rig_poster10.jpg' }
     ] },
-    { label: '팬캐릭터 애니메이션', desc: '팬캐릭터 커스텀 애니메이션 제작이 가능합니다.', price: '+30,000원', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_3c3490ec01.mp4', slides: [
+    { label: '팬캐릭터 애니메이션', desc: '팬캐릭터 커스텀 애니메이션 제작이 가능합니다.', price: '+30,000원', wide: true, video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_3c3490ec01.mp4', slides: [
       { video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_3c3490ec01.mp4' },
-      { video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_1ba0bb9cbc.mp4' }
+      { video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_1ba0bb9cbc.mp4' },
+      { image: 'image/석탑고양이_뿅망치2회_미리보기.png', fit: 'contain' }
     ] },
     PROP_GALLERY
     /* 항목 추가 시 위 형식으로 계속 넣으면 됩니다 (video / image) */
@@ -2673,7 +2671,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   function singleCard(it) {
     var price = (it.vts && plat === 'vts') ? (it.vtsPrice || vtsPriceText(it.price)) : it.price;
-    return '<article class="card">' + badges(it)
+    return '<article class="card' + (it.wide ? ' wide' : '') + '">' + badges(it)
       + '<div class="media">' + mediaHtml(it, it.title) + '</div>'
       + '<div class="body"><div class="head"><h3>' + T(it.title) + '</h3>' + (it.notForSale ? '' : priceHtml(price))
       + (it.resultImage ? '<button class="btn-sm" data-zoom-img="' + enc(it.resultImage) + '" data-zoom-title="' + T(it.title) + (lang === 'en' ? ' – captured photo' : ' 찍힌 사진') + '">' + T('찍힌 사진 보기') + '</button>' : '') + '</div>'
@@ -2876,7 +2874,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     CF = {};
     $('#propList').innerHTML = PROP_ITEMS.map(function (it, i) {
       if (it.type === 'swipe') return cfHtml(it, 'p' + i);
-      var h = singleCard({ title: it.label, desc: it.desc, price: it.price || '', video: it.video, image: it.image });
+      var h = singleCard({ title: it.label, desc: it.desc, price: it.price || '', video: it.video, image: it.image, wide: it.wide });
       if (it.slides) {
         h = h.replace('<article class="card">', '<article class="card" data-sl="' + i + '" data-i="0">')
           .replace('</div><div class="body">', '<button type="button" class="sl-btn prev" data-slgo="-1" aria-label="이전">‹</button><button type="button" class="sl-btn next" data-slgo="1" aria-label="다음">›</button><span class="sl-count">1 / ' + it.slides.length + '</span></div><div class="body">');
@@ -2892,8 +2890,21 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     e.stopPropagation(); e.preventDefault();
     var card = b.closest('[data-sl]'), it = PROP_ITEMS[+card.dataset.sl], n = it.slides.length;
     var i = (+card.dataset.i + +b.dataset.slgo + n) % n; card.dataset.i = i;
-    var sl = it.slides[i], v = $('video', card);
-    v.dataset.src = enc(sl.video); v.src = v.dataset.src; v.style.objectFit = sl.fit || 'cover'; v.load(); v.play().catch(function () {});
+    var sl = it.slides[i], media = $('.media', card), visual = $('video, .imgbox', media);
+    if (sl.image) {
+      if (!visual || !visual.classList.contains('imgbox')) {
+        var imageBox = document.createElement('div'); imageBox.className = 'imgbox';
+        var image = document.createElement('img'); image.className = 'ifg'; image.alt = it.label; image.loading = 'lazy';
+        imageBox.appendChild(image); if (visual) visual.replaceWith(imageBox); else media.prepend(imageBox); visual = imageBox;
+      }
+      var slideImage = $('img', visual); slideImage.src = sl.image; slideImage.style.objectFit = sl.fit || 'contain';
+    } else {
+      if (!visual || visual.tagName !== 'VIDEO') {
+        var video = document.createElement('video'); video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'none';
+        if (visual) visual.replaceWith(video); else media.prepend(video); visual = video;
+      }
+      visual.src = sl.video; visual.style.objectFit = sl.fit || 'cover'; visual.load(); visual.play().catch(function () {});
+    }
     $('.sl-count', card).textContent = (i + 1) + ' / ' + n;
   }, true);
   (function () {
@@ -2950,8 +2961,9 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     if (pfCat === 'Live2D API' && ordered.indexOf('팬캐릭터 뽀뽀') > 0) { ordered.splice(ordered.indexOf('팬캐릭터 뽀뽀'), 1); ordered.unshift('팬캐릭터 뽀뽀'); }
     var html = ordered.map(function (g, i) {
       var carousel = pfCat !== '2D 손 추가';
-      var controls = carousel && groups[g].length > 1 ? '<div class="pf-scroll"><button type="button" data-pf-scroll="-1" data-pf-group="' + i + '" aria-label="이전 작업">‹</button><button type="button" data-pf-scroll="1" data-pf-group="' + i + '" aria-label="다음 작업">›</button></div>' : '';
-      return '<div class="pf-group"><h3>' + T(g) + '</h3>' + controls + '<div class="pgrid' + (carousel ? ' carousel' : '') + '">' + groups[g].map(pfCard).join('') + '</div></div>';
+      var controls = carousel && groups[g].length > 1 ? '<div class="pf-scroll"><button type="button" data-pf-scroll="-1" data-pf-group="' + i + '" aria-label="이전 작업">‹</button><button type="button" data-pf-scroll="1" data-pf-group="' + i + '" aria-label="다음 작업">›</button><span class="pf-count" data-pf-count>' + (groups[g].length ? '1 / ' + groups[g].length : '') + '</span></div>' : '';
+      var row = '<div class="pgrid' + (carousel ? ' carousel' : '') + '">' + groups[g].map(pfCard).join('') + '</div>';
+      return '<div class="pf-group"><h3>' + T(g) + '</h3>' + (carousel && groups[g].length > 1 ? '<div class="pf-carousel">' + controls + row + '</div>' : row) + '</div>';
     }).join('');
     rest.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
     if (rest.length) html += '<div class="pf-group"><div class="pgrid' + (pfCat === '2D 손 추가' ? '' : ' carousel') + '">' + rest.map(pfCard).join('') + '</div></div>';
@@ -2961,8 +2973,13 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var button = e.target.closest('[data-pf-scroll]'); if (!button) return;
     var group = $('#pfList').querySelectorAll('.pf-group')[+button.dataset.pfGroup];
     var row = group && group.querySelector('.pgrid.carousel');
-    if (row) row.scrollBy({ left: +button.dataset.pfScroll * row.clientWidth * .85, behavior: 'smooth' });
+    if (row) row.scrollTo({ left: Math.max(0, Math.min(row.scrollWidth - row.clientWidth, row.scrollLeft + +button.dataset.pfScroll * row.clientWidth)), behavior: 'smooth' });
   });
+  $('#pfList').addEventListener('scroll', function (e) {
+    var row = e.target.closest && e.target.closest('.pgrid.carousel'); if (!row) return;
+    var controls = row.parentNode.querySelector('[data-pf-count]'); if (!controls) return;
+    controls.textContent = (Math.round(row.scrollLeft / row.clientWidth) + 1) + ' / ' + row.children.length;
+  }, true);
   $('#pfTabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-cat]'); if (!b) return;
     pfCat = pfCat === b.dataset.cat ? '' : b.dataset.cat; renderPf();
