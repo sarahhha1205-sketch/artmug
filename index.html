@@ -198,8 +198,8 @@ details.props[open] summary::after{content:"－"}
 .pf-group{margin-top:56px}
 .pf-group h3{font-size:24px;padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-.pgrid.carousel{display:flex;overflow-x:auto;gap:0;padding:2px;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}.pgrid.carousel::-webkit-scrollbar{display:none}
-.pf-carousel{position:relative}.pgrid.carousel .pcard{flex:0 0 100%;min-width:0;scroll-snap-align:start}.pgrid.carousel .pcard.wide .pmedia{aspect-ratio:1/1}
+.pf-carousel{overflow:hidden}.pgrid.carousel{display:flex;overflow:visible;gap:0;padding:2px;touch-action:pan-y;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pf-carousel{position:relative;overflow:hidden}.pgrid.carousel .pcard{flex:0 0 100%;min-width:0}.pgrid.carousel .pcard.wide .pmedia{aspect-ratio:1/1}
 .pf-scroll{position:absolute;inset:0;z-index:4;pointer-events:none}.pf-scroll button{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(25,22,34,.62);color:#fff;font-size:24px;line-height:1;pointer-events:auto}.pf-scroll button:first-child{left:12px}.pf-scroll button:nth-child(2){right:12px}.pf-scroll .pf-count{position:absolute;right:14px;bottom:12px;padding:3px 9px;border-radius:99px;background:rgba(25,22,34,.62);color:#fff;font-size:13px;pointer-events:none}.pf-card-title{padding-top:12px}
 .pcard{cursor:pointer}
 .pcard.wide{grid-column:1/-1}
@@ -2972,14 +2972,25 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   $('#pfList').addEventListener('click', function (e) {
     var button = e.target.closest('[data-pf-scroll]'); if (!button) return;
     var group = $('#pfList').querySelectorAll('.pf-group')[+button.dataset.pfGroup];
-    var row = group && group.querySelector('.pgrid.carousel');
-    if (row) row.scrollTo({ left: Math.max(0, Math.min(row.scrollWidth - row.clientWidth, row.scrollLeft + +button.dataset.pfScroll * row.clientWidth)), behavior: 'smooth' });
+    var row = group && group.querySelector('.pgrid.carousel'); if (!row) return;
+    var index = (+row.dataset.index || 0) + +button.dataset.pfScroll;
+    row.dataset.index = (index + row.children.length) % row.children.length;
+    row.style.transform = 'translateX(-' + (row.dataset.index * 100) + '%)';
+    var count = row.parentNode.querySelector('[data-pf-count]');
+    if (count) count.textContent = (Number(row.dataset.index) + 1) + ' / ' + row.children.length;
   });
-  $('#pfList').addEventListener('scroll', function (e) {
-    var row = e.target.closest && e.target.closest('.pgrid.carousel'); if (!row) return;
-    var controls = row.parentNode.querySelector('[data-pf-count]'); if (!controls) return;
-    controls.textContent = (Math.round(row.scrollLeft / row.clientWidth) + 1) + ' / ' + row.children.length;
-  }, true);
+  var pfSwipeStart = null;
+  $('#pfList').addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.pf-scroll')) return;
+    var frame = e.target.closest('.pf-carousel'); if (frame) pfSwipeStart = { x: e.clientX, frame: frame };
+  });
+  $('#pfList').addEventListener('pointerup', function (e) {
+    if (!pfSwipeStart) return;
+    var delta = e.clientX - pfSwipeStart.x, frame = pfSwipeStart.frame; pfSwipeStart = null;
+    if (Math.abs(delta) < 50) return;
+    var row = frame.querySelector('.pgrid.carousel'), button = frame.querySelector('[data-pf-scroll="' + (delta < 0 ? '1' : '-1') + '"]');
+    if (button) button.click();
+  });
   $('#pfTabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-cat]'); if (!b) return;
     pfCat = pfCat === b.dataset.cat ? '' : b.dataset.cat; renderPf();
