@@ -2921,8 +2921,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function pfLive(it) { return !it.publishAt || Date.now() >= new Date(it.publishAt).getTime(); }
   var CAT_ORDER = PORTFOLIO_CATEGORY_ORDER_SAFE();
   function PORTFOLIO_CATEGORY_ORDER_SAFE() {
-    var pref = ['와루도 3D API', 'Live2D API', '2D 손 추가', '팬캐릭터,PROP제작'], cats = [];
-    PORTFOLIO_ITEMS.forEach(function (it) { if (!pfLive(it)) return; var c = it.category || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
+    var pref = ['와루도 3D API', 'Live2D API', '팬캐릭터,PROP제작'], cats = [];
+    PORTFOLIO_ITEMS.forEach(function (it) { if (!pfLive(it) || it.category === '2D 손 추가') return; var c = it.category || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
     return cats.sort(function (a, b) { var x = pref.indexOf(a), y = pref.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
   }
   var pfCat = '';
