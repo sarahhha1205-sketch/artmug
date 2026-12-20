@@ -1340,9 +1340,10 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       title: '쓰다듬기',
       price: '20,000원',
       vts: true,
-      warudoSingle: true,
+      vtsSingle: true,
       variants: [
-        { label: '쓰다듬기', desc: '캐릭터의 머리를 쓰다듬어줍니다.', video: VIDEO_PAT, vtsVideo: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_43d1c2dc7b.mp4', vtsZoom: 1.6, vtsPanY: 14 }
+        { label: '토닥토닥', desc: '토닥토닥: 캐릭터의 머리를 토닥여줍니다.', video: VIDEO_PAT, vtsVideo: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_43d1c2dc7b.mp4', vtsZoom: 1.6, vtsPanY: 14 },
+        { label: '쓰담쓰담', desc: '쓰담쓰담: 캐릭터의 머리를 쓰다듬어줍니다.', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/pat3d_stroke_20261221.mp4' }
       ],
       titleMode: 'static',
       chips: ['쓰다듬는 손의 색상 변경 가능', '상호작용 표정 설정 가능', '표정 (핫키) 연동 가능', 'PROP'],
@@ -2477,6 +2478,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── 한/영 전환 ── (사전에 없는 문구는 한글 그대로 표시) */
   var EN = {
+    '토닥토닥: 캐릭터의 머리를 토닥여줍니다.': 'Pat-pat: gently taps the character on the head.', '쓰담쓰담: 캐릭터의 머리를 쓰다듬어줍니다.': 'Stroking: strokes the character\'s head.',
     "눈사람 변신 API": "Snowman Transformation API",
     "캐릭터가 눈사람으로 변신합니다.<br>눈사람의 모자와 목도리 색상을 변경할 수 있습니다.<br><br>* 눈사람과 눈 내리는 효과가 모두 포함된 API 입니다!": "Your character turns into a snowman.<br>The snowman hat and scarf colors can be customized.<br><br>* The snowman and falling snow effect are included!",
     '해골 변경': 'Change skeleton', '3D 해골': '3D skeleton', '2D 해골': '2D skeleton',
