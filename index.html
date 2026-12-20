@@ -453,6 +453,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   .lang button{padding:0 10px;height:28px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.snd-btn{position:absolute;right:10px;bottom:10px;z-index:6;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;color:#fff;background:rgba(0,0,0,.62);cursor:pointer}
 </style>
 </head>
 <body>
@@ -820,7 +821,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       titleMode: 'static',
       variants: [
         { label: '머리 때리기 1', desc: '팬 캐릭터가 나타나 캐릭터의 머리를 때립니다.<br>소품은 뿅망치로도 가능합니다.<br>팬 캐릭터가 없으면 기본 곰돌이로 세팅해 드립니다. (곰돌이 색상 변경 가능)', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_3ebaf37a93.mp4' },
-        { label: '머리 때리기 2', desc: '팬 캐릭터가 나타나 캐릭터의 머리를 때립니다.<br>소품은 뿅망치로도 가능합니다.<br>팬 캐릭터가 없으면 기본 곰돌이로 세팅해 드립니다. (곰돌이 색상 변경 가능)', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/fanhit_20261220.mp4' }
+        { label: '머리 때리기 2', desc: '팬 캐릭터가 나타나 캐릭터의 머리를 때립니다.<br>소품은 뿅망치로도 가능합니다.<br>팬 캐릭터가 없으면 기본 곰돌이로 세팅해 드립니다. (곰돌이 색상 변경 가능)', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/fanhit_20261220_sound.mp4', sound: true }
       ]
     },
     {
@@ -2409,6 +2410,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── 한/영 전환 ── (사전에 없는 문구는 한글 그대로 표시) */
   var EN = {
+    '소리 켜기': 'Sound on', '소리 끄기': 'Sound off',
     "Iris Out 레제 챌린지": "Iris Out (Reze Challenge)",
     "귀여워서 미안해": "Sorry for Being Cute",
     "다이죠 부이데쇼": "Daijoubu desho",
@@ -2492,10 +2494,10 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function watch(root) { $$('video:not([data-cfsrc])', root).forEach(function (v) { io.observe(v); }); }
 
   /* 소리 전부 차단: 어떤 영상이든 재생/볼륨 변경 시 즉시 음소거 */
-  function hush(e) { var v = e.target; if (v && v.tagName === 'VIDEO') { v.muted = true; v.volume = 0; } }
+  function hush(e) { var v = e.target; if (v && v.tagName === 'VIDEO' && !v.hasAttribute('data-sound')) { v.muted = true; v.volume = 0; } }
   document.addEventListener('play', hush, true);
   document.addEventListener('playing', hush, true);
-  document.addEventListener('volumechange', function (e) { var v = e.target; if (v && v.tagName === 'VIDEO' && (!v.muted || v.volume > 0)) { v.muted = true; v.volume = 0; } }, true);
+  document.addEventListener('volumechange', function (e) { var v = e.target; if (v && v.tagName === 'VIDEO' && !v.hasAttribute('data-sound') && (!v.muted || v.volume > 0)) { v.muted = true; v.volume = 0; } }, true);
 
   /* 영상 파일을 못 불러오면 빈 화면 대신 안내 문구 */
   document.addEventListener('error', function (e) {
@@ -2530,7 +2532,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var vz = plat === 'vts' && m.vtsZoom;
     var z = vz || m.zoom || 1, px = vz ? (m.vtsPanX || 0) : (m.panX || 0), py = vz ? (m.vtsPanY || 0) : (m.panY || 0);
     if (z !== 1 || px || py) st += ';transform:scale(' + z + ') translate(' + px + '%,' + py + '%)';
-    if (v) return '<video data-src="' + enc(v) + '" muted loop playsinline preload="none" style="' + st + '"></video>';
+    if (v) return '<video data-src="' + enc(v) + '"' + (m.sound ? ' data-sound' : '') + ' muted loop playsinline preload="none" style="' + st + '"></video>'
+      + (m.sound ? '<button type="button" class="snd-btn" aria-pressed="false">🔇 ' + T('소리 켜기') + '</button>' : '');
     if (m.image) return '<div class="imgbox"><img class="ifg" src="' + enc(m.image) + '" alt="' + T(label || '') + '" loading="lazy"></div>';
     return '<div class="ph">' + T('영상 준비중입니다') + '</div>';
   }
@@ -2622,7 +2625,22 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       + (thumbs ? hs('thumbs', vs.map(function (v, i) { return '<button class="' + (i ? '' : 'on') + '" data-to="' + i + '" aria-label="' + (v.label || '') + '"><img src="' + enc(v.image) + '" alt="" loading="lazy"></button>'; }).join('')) : '')
       + chipsHtml(it) + '</div></article>';
   }
+  function setSound(btn, on) {
+    var v = btn.parentNode.querySelector('video[data-sound]'); if (!v) return;
+    v.muted = !on; v.volume = on ? 1 : 0; if (on) { var p = v.play(); if (p) p.catch(function () {}); }
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? '🔊 ' + T('소리 끄기') : '🔇 ' + T('소리 켜기');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.snd-btn'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); setSound(b, b.getAttribute('aria-pressed') !== 'true');
+  }, true);
+  /* 화면 밖으로 나가 멈추면 다시 음소거 */
+  document.addEventListener('pause', function (e) {
+    var v = e.target; if (!v || !v.hasAttribute || !v.hasAttribute('data-sound')) return;
+    var b = v.parentNode.querySelector('.snd-btn'); if (b && !v.muted) setSound(b, false);
+  }, true);
   function setSlide(card, i) {
+    $$('.snd-btn', card).forEach(function (b) { setSound(b, false); });
     var s = SW[card.dataset.sw]; i = (i + s.n) % s.n; s.i = i;
     $$('.slide', card).forEach(function (el, k) { el.classList.toggle('on', k === i); });
     $$('.thumbs button', card).forEach(function (el, k) { el.classList.toggle('on', k === i); });
