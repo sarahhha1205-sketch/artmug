@@ -198,6 +198,12 @@ details.props[open] summary::after{content:"－"}
 .pf-group{margin-top:56px}
 .pf-group h3{font-size:24px;padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.pgrid.carousel{display:flex;overflow-x:auto;gap:20px;padding:2px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--brand2) transparent;touch-action:pan-x}
+.pgrid.carousel .pcard{flex:0 0 calc(50% - 10px);min-width:0;scroll-snap-align:start}
+.pf-scroll{display:flex;justify-content:flex-end;gap:8px;margin:-10px 0 14px}
+.pf-scroll button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);font-size:22px;line-height:1}
+.pf-scroll button:hover{border-color:var(--brand2);background:rgba(139,124,246,.2)}
+@media(max-width:600px){.pgrid.carousel .pcard{flex-basis:88%}}
 .pcard{cursor:pointer}
 .pcard.wide{grid-column:1/-1}
 .pcard.wide .pmedia{aspect-ratio:16/9}
@@ -2932,6 +2938,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var box = $('#pfList');
     if (!pfCat) { box.innerHTML = '<p class="pf-hint">' + T('카테고리를 눌러 작업물을 확인해 보세요.') + '</p>'; return; }
     var items = PORTFOLIO_ITEMS.filter(function (it) { return (it.category || '기타') === pfCat && pfLive(it); });
+    items.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
     var groups = {}, keys = [], rest = [];
     items.forEach(function (it) { if (it.group) { if (!groups[it.group]) { groups[it.group] = []; keys.push(it.group); } groups[it.group].push(it); } else rest.push(it); });
     var ordered = (keys.indexOf('커스텀 제작') > -1 ? ['커스텀 제작'] : [])
@@ -2941,10 +2948,21 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     if (ordered.indexOf('맵형 API') > 0) { ordered.splice(ordered.indexOf('맵형 API'), 1); ordered.unshift('맵형 API'); }
     /* Live2D 탭은 팬캐릭터 뽀뽀를 맨 앞에 */
     if (pfCat === 'Live2D API' && ordered.indexOf('팬캐릭터 뽀뽀') > 0) { ordered.splice(ordered.indexOf('팬캐릭터 뽀뽀'), 1); ordered.unshift('팬캐릭터 뽀뽀'); }
-    var html = ordered.map(function (g) { return '<div class="pf-group"><h3>' + T(g) + '</h3><div class="pgrid">' + groups[g].map(pfCard).join('') + '</div></div>'; }).join('');
-    if (rest.length) html += '<div class="pf-group"><div class="pgrid">' + rest.map(pfCard).join('') + '</div></div>';
+    var html = ordered.map(function (g, i) {
+      var carousel = pfCat !== '2D 손 추가';
+      var controls = carousel && groups[g].length > 1 ? '<div class="pf-scroll"><button type="button" data-pf-scroll="-1" data-pf-group="' + i + '" aria-label="이전 작업">‹</button><button type="button" data-pf-scroll="1" data-pf-group="' + i + '" aria-label="다음 작업">›</button></div>' : '';
+      return '<div class="pf-group"><h3>' + T(g) + '</h3>' + controls + '<div class="pgrid' + (carousel ? ' carousel' : '') + '">' + groups[g].map(pfCard).join('') + '</div></div>';
+    }).join('');
+    rest.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    if (rest.length) html += '<div class="pf-group"><div class="pgrid' + (pfCat === '2D 손 추가' ? '' : ' carousel') + '">' + rest.map(pfCard).join('') + '</div></div>';
     box.innerHTML = html; watch(box);
   }
+  $('#pfList').addEventListener('click', function (e) {
+    var button = e.target.closest('[data-pf-scroll]'); if (!button) return;
+    var group = $('#pfList').querySelectorAll('.pf-group')[+button.dataset.pfGroup];
+    var row = group && group.querySelector('.pgrid.carousel');
+    if (row) row.scrollBy({ left: +button.dataset.pfScroll * row.clientWidth * .85, behavior: 'smooth' });
+  });
   $('#pfTabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-cat]'); if (!b) return;
     pfCat = pfCat === b.dataset.cat ? '' : b.dataset.cat; renderPf();
