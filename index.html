@@ -1089,7 +1089,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_054cb555a2.mp4'
     },
     {
-      type: 'card',
+      type: 'swipe',
       title: '붙이기',
       desc: '원하는 물건이 날아와 캐릭터의 몸에 달라붙습니다.',
       price: '20,000원',
@@ -1098,7 +1098,12 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       vts: true,
       vtsVideo: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_01affa76cf.mp4',
       vtsPrice: '30,000원',
-      video: VIDEO_STICK,
+      titleMode: 'static',
+      vtsSingle: true,
+      variants: [
+        { label: '붙이기 1', desc: '원하는 물건이 날아와 캐릭터의 몸에 달라붙습니다.', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/stick_20261221.mp4', vtsVideo: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_01affa76cf.mp4' },
+        { label: '붙이기 2', desc: '원하는 물건이 날아와 캐릭터의 몸에 달라붙습니다.', video: VIDEO_STICK }
+      ],
       chips: ['붙는 물건 변경 가능', '상호작용 사운드 추가 가능', '표정 (핫키) 연동 가능', 'PROP'],
       vtsOnlyChips: ['표정 (핫키) 연동 가능'],
       optionHints: {
