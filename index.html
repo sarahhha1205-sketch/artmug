@@ -2922,7 +2922,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   var CAT_ORDER = PORTFOLIO_CATEGORY_ORDER_SAFE();
   function PORTFOLIO_CATEGORY_ORDER_SAFE() {
     var pref = ['와루도 3D API', 'Live2D API', '팬캐릭터,PROP제작'], cats = [];
-    PORTFOLIO_ITEMS.forEach(function (it) { if (!pfLive(it) || it.category === '2D 손 추가') return; var c = it.category || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
+    PORTFOLIO_ITEMS.forEach(function (it) { if (!pfLive(it)) return; var c = it.category || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
     return cats.sort(function (a, b) { var x = pref.indexOf(a), y = pref.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
   }
   var pfCat = '';
@@ -2937,7 +2937,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     $('#pfTabs').innerHTML = CAT_ORDER.map(function (c) { return '<button class="pill' + (c === pfCat ? ' on' : '') + '" data-cat="' + c + '">' + (lang === 'en' ? T(c) : c.replace(',', ' · ').replace('PROP제작', 'PROP 제작')) + '</button>'; }).join('');
     var box = $('#pfList');
     if (!pfCat) { box.innerHTML = '<p class="pf-hint">' + T('카테고리를 눌러 작업물을 확인해 보세요.') + '</p>'; return; }
-    var items = PORTFOLIO_ITEMS.filter(function (it) { return (it.category || '기타') === pfCat && pfLive(it); });
+    var items = PORTFOLIO_ITEMS.filter(function (it) { return (it.category || '기타') === pfCat && pfLive(it) && it.title !== '건망고님 손 추가'; });
     items.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
     var groups = {}, keys = [], rest = [];
     items.forEach(function (it) { if (it.group) { if (!groups[it.group]) { groups[it.group] = []; keys.push(it.group); } groups[it.group].push(it); } else rest.push(it); });
