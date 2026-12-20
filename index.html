@@ -1142,6 +1142,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     {
       type: 'card',
       title: '불꽃놀이',
+      hidden: true,   /* 일단 숨김: 이 줄을 지우면 다시 나옵니다 */
       desc: '화면에 불꽃이 터지며 화려한 불꽃놀이가 펼쳐집니다.',
       price: '40,000원',
       isNew: true,
@@ -1236,6 +1237,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     {
       type: 'card',
       title: '스케치북',
+      hidden: true,   /* 일단 숨김: 이 줄을 지우면 다시 나옵니다 */
       desc: '스케치북 위에 그림이 그려지며 캐릭터가 등장합니다.<br>스케치북으로 O, X를 표현할 수 있습니다!',
       price: '50,000원',
       isNew: true,
@@ -2703,6 +2705,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   }
   function topRank(it) { if (it.last) return TOP.length + 10; if (LOW[it.title]) return TOP.length + LOW[it.title]; if (it.title === '불꽃놀이') return TOP.length + 5; var r = TOP.indexOf(it.title); return r !== -1 ? r : TOP.length; }
   var SWAP_POS = { '4컷 사진': '불태우기' };   /* 4컷 사진은 불태우기가 있던 자리에 */
+  API_ITEMS = API_ITEMS.filter(function (it) { return !it.hidden; });
   var BASE = API_ITEMS.map(function (it, i) { return { it: it, i: i }; });
   var ORDERED = BASE.slice();
   function posKey(en) {
@@ -3332,6 +3335,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       },
       {
         title: "스케치북",
+        hidden: true,
         desc: "스케치북 위에 그림이 그려지며 캐릭터가 등장합니다. 스케치북으로 O, X를 표현할 수 있습니다!",
         price: "50,000"
       },
@@ -3367,6 +3371,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       },
       {
         title: "불꽃놀이",
+        hidden: true,
         desc: "화면에 불꽃이 터지며 화려한 불꽃놀이가 펼쳐집니다.",
         price: "40,000"
       },
@@ -3486,6 +3491,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function getPlatformEntries(categoryKey) {
     var items = PRICE_ITEMS[categoryKey] || [];
     var entries = items.map(function (item, idx) { return { item: item, idx: idx }; });
+    entries = entries.filter(function (e) { return !e.item.hidden; });
     if (categoryKey === "api-hand") return orderPlatform === "hand" ? entries : [];
     if (orderPlatform === "hand") return [];
     entries = entries.filter(function (e) { return orderPlatform === "vts" ? !e.item.warudoOnly : !e.item.vtsOnly; });
