@@ -650,6 +650,34 @@
      ───────────────────────────────────────────── */
   var PORTFOLIO_ITEMS = [
     {
+      title: '연세음님 팬캐릭터 망치',
+      category: 'Live2D API',
+      group: '연세음님',
+      date: '2026.12',
+      video: 'Port2D/연세음님2D팬캐릭터망치.mp4'
+    },
+    {
+      title: '연세음님 팬캐릭터 뽀뽀',
+      category: 'Live2D API',
+      group: '연세음님',
+      date: '2026.12',
+      video: 'Port2D/연세음님2D팬캐릭터뽀뽀.mp4'
+    },
+    {
+      title: '연세음님 와르르',
+      category: 'Live2D API',
+      group: '연세음님',
+      date: '2026.12',
+      video: 'Port2D/연세음님2D와르르.mp4'
+    },
+    {
+      title: '연세음님 쓰담쓰담',
+      category: 'Live2D API',
+      group: '연세음님',
+      date: '2026.12',
+      video: 'Port2D/연세음님2D쓰담쓰담.mp4'
+    },
+    {
       title: '4컷 사진 API',
       category: '와루도 3D API',
       desc: '다양한 필터와 스티커로 나만의 방셀을 찍는 4컷 사진 API입니다.',
@@ -1211,4 +1239,4 @@
     },
   ];
 
-  var PORTFOLIO_GROUP_ORDER = ['팬캐릭터 뽀뽀', '윙크', '던지기', '물음표', '자동 잠자기', '쓰다듬기', '머리쾅 (망치)', '와르르', '커스텀 제작'];
+  var PORTFOLIO_GROUP_ORDER = ['연세음님', '팬캐릭터 뽀뽀', '윙크', '던지기', '물음표', '자동 잠자기', '쓰다듬기', '머리쾅 (망치)', '와르르', '커스텀 제작'];
