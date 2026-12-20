@@ -454,6 +454,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .snd-btn{position:absolute;left:10px;bottom:10px;z-index:6;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;color:#fff;background:rgba(0,0,0,.62);cursor:pointer}
+.skin-btn{cursor:pointer;font:inherit;font-size:12px}
+.skin-btn.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
 </style>
 </head>
 <body>
@@ -934,7 +936,12 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       desc: '캐릭터가 번개를 맞습니다.',
       price: '40,000원',
       isNew: true,
-      video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_7dfe1990da.mp4'
+      video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/lightning3d_20261220.mp4',
+      skinsTitle: '해골 변경',
+      skins: [
+        { name: '3D 해골', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/lightning3d_20261220.mp4' },
+        { name: '2D 해골', video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_7dfe1990da.mp4' }
+      ]
     },
     {
       type: 'card',
@@ -2423,6 +2430,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── 한/영 전환 ── (사전에 없는 문구는 한글 그대로 표시) */
   var EN = {
+    '해골 변경': 'Change skeleton', '3D 해골': '3D skeleton', '2D 해골': '2D skeleton',
     "시즌 API": "Seasonal API",
     "루돌프 썰매 끌기 API": "Rudolph Sleigh Ride API",
     "캐릭터가 루돌프가 끄는 썰매를 타고 나타납니다.<br><br>* 루돌프, 썰매, 배경, 캐롤효과음이 모두 포함된 API 입니다!": "Your character appears riding a sleigh pulled by Rudolph.<br><br>* Rudolph, the sleigh, the background and carol sound effects are all included!",
@@ -2597,6 +2605,18 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     if (!it.songs || !it.songs.length) return '';
     return '<details class="props songs"><summary>' + T('노래 보기') + '</summary><div class="song-list">' + it.songs.map(function (s) { return '<span class="chip">' + T(s) + '</span>'; }).join('') + '</div></details>';
   }
+  function skinsHtml(it) {
+    if (!it.skins) return '';
+    return '<details class="props skins"><summary>' + T(it.skinsTitle) + '</summary><div class="song-list">' + it.skins.map(function (k, i) {
+      return '<button type="button" class="chip skin-btn' + (i ? '' : ' on') + '" data-skin="' + enc(k.video) + '">' + T(k.name) + '</button>';
+    }).join('') + '</div></details>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.skin-btn'); if (!b) return;
+    var card = b.closest('article'), v = card && $('.media video', card); if (!v) return;
+    $$('.skin-btn', card).forEach(function (x) { x.classList.toggle('on', x === b); });
+    v.dataset.src = b.dataset.skin; v.src = b.dataset.skin; var p = v.play(); if (p) p.catch(function () {});
+  });
   function badges(it) {
     return (it.notForSale ? '<span class="badge nfs">NOT FOR SALE</span>' : '');
   }
@@ -2612,7 +2632,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       + '<div class="media">' + mediaHtml(it, it.title) + '</div>'
       + '<div class="body"><div class="head"><h3>' + T(it.title) + '</h3>' + (it.notForSale ? '' : priceHtml(price))
       + (it.resultImage ? '<button class="btn-sm" data-zoom-img="' + enc(it.resultImage) + '" data-zoom-title="' + T(it.title) + (lang === 'en' ? ' – captured photo' : ' 찍힌 사진') + '">' + T('찍힌 사진 보기') + '</button>' : '') + '</div>'
-      + '<p class="desc">' + T(it.desc) + '</p>' + chipsHtml(it) + songsHtml(it) + gemsHtml(it)
+      + '<p class="desc">' + T(it.desc) + '</p>' + chipsHtml(it) + skinsHtml(it) + songsHtml(it) + gemsHtml(it)
       + '</div></article>';
   }
   function slideTitle(it, i) {
