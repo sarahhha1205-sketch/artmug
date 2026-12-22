@@ -1224,7 +1224,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     },
     {
       type: 'card',
-      title: '춤/무대 API',
+      title: '아이돌 무대',
+      section: '춤/무대 API',
       desc: '캐릭터가 춤 애니메이션에 맞추어 춤을 춥니다.<br>무대의 색상, 뒷배경 영상, 파티클 등 다양한 효과를 추가하거나 커스텀할 수 있습니다.',
       price: '50,000원',
       isNew: true,
@@ -1234,26 +1235,27 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     {
       type: 'card',
       title: '하트 무대',
+      section: '춤/무대 API',
       desc: '캐릭터가 하트 무대에서 춤을 춥니다.',
       price: '50,000원',
       isNew: true,
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_410d6c508f.mp4',
-      wide: true,
       songs: ["Iris Out 레제 챌린지", "it's me", "Looks Can Kill", "귀여워서 미안해", "귀엽기만 하면 안 되나요", "다이죠 부이데쇼", "두번째 지구", "모시모시", "신의 뜻대로", "앙탈 챌린지", "연애 서큘레이션", "우사기 랩", "우사기 춤", "체포하겠어", "캐치캐치", "터미널", "퇴사할게요"]
     },
     {
       type: 'card',
       title: '네온 무대',
+      section: '춤/무대 API',
       desc: '캐릭터가 네온 무대에서 춤을 춥니다.',
       price: '60,000원',
       isNew: true,
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/v_13dec7f1ea.mp4',
-      wide: true,
       songs: ["Iris Out 레제 챌린지", "it's me", "Looks Can Kill", "귀여워서 미안해", "귀엽기만 하면 안 되나요", "다이죠 부이데쇼", "두번째 지구", "모시모시", "신의 뜻대로", "앙탈 챌린지", "연애 서큘레이션", "우사기 랩", "우사기 춤", "체포하겠어", "캐치캐치", "터미널", "퇴사할게요"]
     },
     {
       type: 'card',
       title: '댄스 챌린지',
+      section: '춤/무대 API',
       desc: '캐릭터가 챌린지 춤을 춥니다.<br>화면 삼분할 연출을 켜고 끌 수 있습니다.',
       price: '50,000원',
       isNew: true,
@@ -2729,7 +2731,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function pfAttr(t) { return String(t).replace(/"/g, '&quot;'); }
   function pfBtn() { return '<button type="button" class="btn-sm pf-btn" hidden>' + T('포트폴리오 보기') + '</button>'; }
   function pfNorm(s) { return String(s).replace(/\s+/g, ''); }
-  var PF_ALIAS = { '춤/무대API': '아이돌무대', '팬캐릭터뺨당기기': '팬캐릭터볼당기기' };
+  var PF_ALIAS = { '팬캐릭터뺨당기기': '팬캐릭터볼당기기' };
   function pfList(title) {
     if (typeof PORTFOLIO_ITEMS === 'undefined' || !PORTFOLIO_ITEMS) return [];
     var cat = plat === 'vts' ? 'Live2D API' : plat === 'warudo' ? '와루도 3D API' : null; if (!cat) return [];
@@ -2863,8 +2865,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function hsInit(root) { $$('.hs', root).forEach(hsUpdate); }
 
   /* ── API 목록 ── */
-  var SEC_ORDER = ['시즌 API', '맵형 API', '특수 API', '팬 캐릭터 API', '2D 손', '기본 API', '캐릭터 필터'];
-  var TOP = ['래비의 팬 캐릭터 버스 쾅', '춤/무대 API', '하트 무대', '네온 무대', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '운세 뽑기'];
+  var SEC_ORDER = ['시즌 API', '맵형 API', '춤/무대 API', '특수 API', '팬 캐릭터 API', '2D 손', '기본 API', '캐릭터 필터'];
+  var TOP = ['래비의 팬 캐릭터 버스 쾅', '아이돌 무대', '하트 무대', '네온 무대', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '운세 뽑기'];
   var LOW = { '화살 쏘기': 2, '스케치북': 3 };   /* 불꽃놀이 바로 위로 내림 */
   function sectionOf(it) {
     if (/^팬 캐릭터/.test(it.title)) return '팬 캐릭터 API';
@@ -3634,7 +3636,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
         price: "50,000"
       },
       {
-        title: "춤/무대 API",
+        title: "아이돌 무대",
         desc: "캐릭터가 춤 애니메이션에 맞추어 춤을 춥니다. 무대의 색상, 뒷배경 영상, 파티클 등 다양한 효과를 추가하거나 커스텀할 수 있습니다.",
         price: "50,000"
       },
