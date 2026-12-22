@@ -2748,12 +2748,13 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   function pfBtn() { return '<button type="button" class="btn-sm pf-btn" hidden>' + T('포트폴리오 보기') + '</button>'; }
   function pfNorm(s) { return String(s).replace(/\s+/g, ''); }
   var PF_ALIAS = { '팬캐릭터뺨당기기': '팬캐릭터볼당기기' };
-  var PF_BUTTON = false;   /* 포트폴리오 보기 버튼: 지금은 끔 */
+  var PF_BUTTON = true;   /* 포트폴리오 보기 버튼 */
+  var PF_HIDE = ['쓰다듬기'];   /* 이 상품은 포트폴리오 보기에서 영상 안 보이게(버튼도 없음) */
   function pfList(title) {
     if (!PF_BUTTON) return [];
     if (typeof PORTFOLIO_ITEMS === 'undefined' || !PORTFOLIO_ITEMS) return [];
     var cat = plat === 'vts' ? 'Live2D API' : plat === 'warudo' ? '와루도 3D API' : null; if (!cat) return [];
-    var k = pfNorm(title); k = PF_ALIAS[k] || k;
+    var k = pfNorm(title); k = PF_ALIAS[k] || k; if (PF_HIDE.some(function (h) { return pfNorm(h) === k; })) return [];
     return PORTFOLIO_ITEMS.filter(function (it) { return it.category === cat && it.group && pfLive(it) && it.video && pfNorm(it.group) === k; })
       .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
   }
