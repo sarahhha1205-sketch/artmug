@@ -184,6 +184,10 @@ details.props[open] summary::after{content:"－"}
 .head .btn-sm{margin-left:10px}
 .btn-sm{align-self:center;white-space:nowrap;display:inline-flex;align-items:center;height:32px;padding:0 16px;line-height:1;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--soft)}
 .btn-sm:hover{border-color:var(--brand2);color:var(--text)}
+.head .pf-btn{margin-left:auto;cursor:pointer;background:none;font-family:inherit}.pf-btn[hidden]{display:none}
+.pf-view{position:absolute;inset:0;z-index:4;background:#0b0912}.pf-view video{width:100%;height:100%;object-fit:cover}
+.pf-tag{position:absolute;left:10px;top:10px;z-index:5;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(13,11,20,.65);color:#fff;pointer-events:none}
+.card.pf-on .media>.arrows,.card.pf-on .media>.counter,.card.pf-on .media>.snd-btn{display:none}
 
 /* 포트폴리오 */
 .pf-tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -2501,6 +2505,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── 한/영 전환 ── (사전에 없는 문구는 한글 그대로 표시) */
   var EN = {
+    '포트폴리오 보기': 'View portfolio',
+    '상품 보기': 'View product',
     "래비의 팬 캐릭터 버스 쾅": "Rabbi's Fan Character Bus Bonk",
     "팬 캐릭터가 탑승한 버스가 와서 캐릭터를 치고 갑니다.<br>버스 문구, 효과음 텍스트와 색상 변경이 가능합니다.": "A bus with your fan character on board drives in and bumps into your character.<br>Bus lettering, effect text and colors can be changed.",
     "팬 캐릭터 괴롭히기": "Fan Character Teasing",
@@ -2714,11 +2720,57 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   }
   function priceHtml(text) { return '<span class="price' + (/문의|협의/.test(text) ? ' muted' : '') + '" data-price>' + fmtPrice(text) + '</span>'; }
 
+  /* 포트폴리오 보기: 카드 안 영상을 포트폴리오 영상으로 바꿔 보여줌 */
+  function pfAttr(t) { return String(t).replace(/"/g, '&quot;'); }
+  function pfBtn() { return '<button type="button" class="btn-sm pf-btn" hidden>' + T('포트폴리오 보기') + '</button>'; }
+  function pfNorm(s) { return String(s).replace(/\s+/g, ''); }
+  var PF_ALIAS = { '팬캐릭터뺨당기기': '팬캐릭터볼당기기' };
+  function pfList(title) {
+    if (typeof PORTFOLIO_ITEMS === 'undefined' || !PORTFOLIO_ITEMS) return [];
+    var cat = plat === 'vts' ? 'Live2D API' : plat === 'warudo' ? '와루도 3D API' : null; if (!cat) return [];
+    var k = pfNorm(title); k = PF_ALIAS[k] || k;
+    return PORTFOLIO_ITEMS.filter(function (it) { return it.category === cat && it.group && pfLive(it) && it.video && pfNorm(it.group) === k; })
+      .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+  }
+  function pfSync() {
+    $$('#apiList .card[data-pt]').forEach(function (c) { var b = $('.pf-btn', c); if (b) b.hidden = !pfList(c.dataset.pt).length; });
+  }
+  function pfShow(card, i) {
+    var list = pfList(card.dataset.pt), view = $('.pf-view', card), it = list[i], url = enc(it.video);
+    if (!view) {
+      view = document.createElement('div'); view.className = 'pf-view';
+      view.innerHTML = '<video muted loop playsinline preload="none"></video><span class="pf-tag"></span>'
+        + (list.length > 1 ? '<div class="arrows"><button type="button" class="prev" data-pfgo="-1" aria-label="이전">‹</button><button type="button" class="next" data-pfgo="1" aria-label="다음">›</button></div><span class="counter"><b data-pfcur>1</b> / ' + list.length + '</span>' : '');
+      $('.media', card).appendChild(view);
+      $$('.snd-btn', card).forEach(function (b) { setSound(b, false); });
+      $$('.media video', card).forEach(function (v) { if (!view.contains(v)) v.pause(); });
+    }
+    view.dataset.i = i;
+    $('.pf-tag', view).textContent = it.title || '';
+    var cur = $('[data-pfcur]', view); if (cur) cur.textContent = i + 1;
+    var v = $('video', view); v.dataset.src = url; v.src = url; var p = v.play(); if (p) p.catch(function () {});
+  }
+  function pfStep(card, d) {
+    var n = pfList(card.dataset.pt).length, view = $('.pf-view', card); if (!view || n < 2) return;
+    pfShow(card, (+view.dataset.i + d + n) % n);
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-pfgo]');
+    if (g) { e.stopPropagation(); pfStep(g.closest('.card'), +g.dataset.pfgo); return; }
+    var b = e.target.closest('.pf-btn'); if (!b) return;
+    var card = b.closest('.card'), view = $('.pf-view', card);
+    if (view) {
+      view.remove(); card.classList.remove('pf-on'); b.textContent = T('포트폴리오 보기');
+      $$('.media video', card).forEach(function (v) { var p = v.play(); if (p) p.catch(function () {}); });
+    } else if (pfList(card.dataset.pt).length) {
+      card.classList.add('pf-on'); b.textContent = T('상품 보기'); pfShow(card, 0);
+    }
+  });
   function singleCard(it) {
     var price = (it.vts && plat === 'vts') ? (it.vtsPrice || vtsPriceText(it.price)) : it.price;
-    return '<article class="card' + (it.wide ? ' wide' : '') + '">' + badges(it)
+    return '<article class="card' + (it.wide ? ' wide' : '') + '" data-pt="' + pfAttr(it.title) + '">' + badges(it)
       + '<div class="media">' + mediaHtml(it, it.title) + '</div>'
-      + '<div class="body"><div class="head"><h3>' + T(it.title) + '</h3>' + (it.notForSale ? '' : priceHtml(price))
+      + '<div class="body"><div class="head"><h3>' + T(it.title) + '</h3>' + pfBtn() + (it.notForSale ? '' : priceHtml(price))
       + (it.resultImage ? '<button class="btn-sm" data-zoom-img="' + enc(it.resultImage) + '" data-zoom-title="' + T(it.title) + (lang === 'en' ? ' – captured photo' : ' 찍힌 사진') + '">' + T('찍힌 사진 보기') + '</button>' : '') + '</div>'
       + '<p class="desc">' + T(it.desc) + '</p>' + chipsHtml(it) + skinsHtml(it) + songsHtml(it) + gemsHtml(it)
       + '</div></article>';
@@ -2739,10 +2791,10 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     var vs = single ? it.variants.slice(0, (plat === 'vts' && it.vtsCount) || 1) : it.variants;
     var thumbs = !single && it.variants.every(function (v) { return !!v.image; });
     SW[key] = { it: it, n: vs.length, i: 0 };
-    return '<article class="card' + (it.wide ? ' wide' : '') + '" data-sw="' + key + '">' + badges(it)
+    return '<article class="card' + (it.wide ? ' wide' : '') + '" data-sw="' + key + '" data-pt="' + pfAttr(it.title) + '">' + badges(it)
       + '<div class="media">' + vs.map(function (v, i) { return '<div class="slide' + (i ? '' : ' on') + '">' + mediaHtml(v, v.label) + '</div>'; }).join('')
       + (vs.length > 1 ? '<div class="arrows"><button class="prev" data-go="-1" aria-label="이전">‹</button><button class="next" data-go="1" aria-label="다음">›</button></div><span class="counter"><b data-cur>1</b> / ' + vs.length + '</span>' : '')
-      + '</div><div class="body"><div class="head"><h3 data-t>' + slideTitle(it, 0) + '</h3>' + priceHtml(slidePrice(it, 0))
+      + '</div><div class="body"><div class="head"><h3 data-t>' + slideTitle(it, 0) + '</h3>' + pfBtn() + priceHtml(slidePrice(it, 0))
       + (it.maps ? '<button type="button" class="btn-sm" data-maps="' + it.maps.map(enc).join('|') + '" data-maps-title="' + T(it.title) + '">' + T('맵 보기') + '</button>' : '')
       + (it.menu ? '<button type="button" class="btn-sm" data-maps="' + enc(it.menu) + '" data-maps-title="' + T(it.title) + ' ' + T('메뉴판') + '">' + T('메뉴판 보기') + '</button>' : '') + '</div>'
       + '<p class="desc" data-d>' + T((plat === 'vts' && vs[0].vtsDesc) || vs[0].desc) + '</p>'
@@ -2783,8 +2835,9 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     document.addEventListener('touchstart', function (e) { x0 = e.target.closest('.media') ? e.touches[0].clientX : null; }, { passive: true });
     document.addEventListener('touchend', function (e) {
       if (x0 == null) return; var d = e.changedTouches[0].clientX - x0;
-      var card = e.target.closest('[data-sw]');
-      if (card && SW[card.dataset.sw].n > 1 && Math.abs(d) > 50) setSlide(card, SW[card.dataset.sw].i + (d < 0 ? 1 : -1));
+      var card = e.target.closest('.card');
+      if (card && card.classList.contains('pf-on')) { if (Math.abs(d) > 50) pfStep(card, d < 0 ? 1 : -1); }
+      else if (card && card.dataset.sw && SW[card.dataset.sw].n > 1 && Math.abs(d) > 50) setSlide(card, SW[card.dataset.sw].i + (d < 0 ? 1 : -1));
       x0 = null;
     });
   })();
@@ -2846,7 +2899,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     $('#apiList').innerHTML = html;
     $('#apiJump').innerHTML = seen.map(function (s) { return '<button class="pill" data-jump="sec-' + SEC_ORDER.indexOf(s) + '">' + T(s) + '</button>'; }).join('');
     $('#platformNote').hidden = plat !== 'vts';
-    watch($('#apiList')); hsInit($('#apiList'));
+    watch($('#apiList')); hsInit($('#apiList')); pfSync();
   }
   $('#apiJump').addEventListener('click', function (e) {
     var b = e.target.closest('[data-jump]'); if (b) goEl(document.getElementById(b.dataset.jump));
@@ -2857,6 +2910,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     plat = b.dataset.platform; renderApi();
   });
   renderApi();
+  setTimeout(pfSync, 0);
 
   /* ── 팬캐릭터 · PROP ── */
   /* ── 팬캐릭터 · PROP: 커버플로우 슬라이드 ── */
@@ -3095,7 +3149,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   document.addEventListener('click', function (e) {
     var m = e.target.closest('.card .media');
     if (!m || e.target.closest('.arrows, .counter, button')) return;
-    var el = $('.slide.on video, .slide.on img', m) || $('video, img', m);
+    var el = $('.pf-view video', m) || $('.slide.on video, .slide.on img', m) || $('video, img', m);
     if (!el) return;
     var card = m.closest('.card'), h = $('[data-t], h3', card), title = h ? '<p>' + h.textContent + '</p>' : '';
     if (el.tagName === 'VIDEO') {
