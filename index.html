@@ -1248,7 +1248,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       newUntil: '2027-01-08',
       section: '챌린지 무대 API',
       desc: '캐릭터가 멋쟁이 토마토 챌린지 춤을 춥니다.<br>춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.',
-      price: '100,000원',
+      price: '80,000원',
       isNew: true,
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/tomato_snd_20261225.mp4',
       sound: true,
@@ -1260,7 +1260,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       newUntil: '2027-01-08',
       section: '챌린지 무대 API',
       desc: '캐릭터가 체포하겠어 챌린지 춤을 춥니다.<br>춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.',
-      price: '100,000원',
+      price: '80,000원',
       isNew: true,
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/arrest_snd_20261225.mp4',
       sound: true,
@@ -1272,7 +1272,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       newUntil: '2027-01-08',
       section: '챌린지 무대 API',
       desc: '캐릭터가 다이죠부이데쇼 챌린지 춤을 춥니다.<br>춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.',
-      price: '100,000원',
+      price: '80,000원',
       isNew: true,
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/daijobu_snd_20261225.mp4',
       sound: true,
@@ -1283,12 +1283,24 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       title: '터미널 챌린지',
       section: '챌린지 무대 API',
       desc: '캐릭터가 터미널 챌린지 춤을 춥니다.<br>춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.',
-      price: '100,000원',
+      price: '80,000원',
       isNew: true,
       newUntil: '2027-01-09',
       video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/terminal_snd_20261226.mp4',
       sound: true,
       poster: 'image/poster_terminal.jpg'
+    },
+    {
+      type: 'card',
+      title: '사쿠란보 챌린지',
+      section: '챌린지 무대 API',
+      desc: '캐릭터가 사쿠란보 챌린지 춤을 춥니다.<br>춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.',
+      price: '80,000원',
+      isNew: true,
+      newUntil: '2027-01-09',
+      video: 'https://github.com/sarahhha1205-sketch/artmug/releases/download/media/sakuranbo_snd_20261226.mp4',
+      sound: true,
+      poster: 'image/poster_sakuranbo.jpg'
     },
     {
       type: 'card',
@@ -2678,6 +2690,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── 한/영 전환 ── (사전에 없는 문구는 한글 그대로 표시) */
   var EN = {
+    "사쿠란보 챌린지": "Sakuranbo Challenge",
     "터미널 챌린지": "Terminal Challenge",
     "캐릭터가 터미널 챌린지 춤을 춥니다.<br>춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.": "Your character performs the challenge dance.<br>A matching stage, particle effects and camera movement are included.",
     "다이죠부이데쇼 챌린지": "Daijoubu Challenge",
@@ -3052,7 +3065,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
 
   /* ── API 목록 ── */
   var SEC_ORDER = ['시즌 API', '챌린지 무대 API', '춤/무대 API', '맵형 API', '특수 API', '팬 캐릭터 API', '2D 손', '기본 API', '캐릭터 필터'];
-  var TOP = ['래비의 팬 캐릭터 버스 쾅', '멋쟁이 토마토 챌린지', '체포하겠어 챌린지', '다이죠부이데쇼 챌린지', '터미널 챌린지', '커스텀 무대 제작', '아이돌 무대', '하트 무대', '네온 무대', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '운세 뽑기'];
+  var TOP = ['래비의 팬 캐릭터 버스 쾅', '멋쟁이 토마토 챌린지', '체포하겠어 챌린지', '다이죠부이데쇼 챌린지', '터미널 챌린지', '사쿠란보 챌린지', '커스텀 무대 제작', '아이돌 무대', '하트 무대', '네온 무대', '댄스 챌린지', '천사 등장', '천사 강림', '악마 소환', '불태우기', '마법소녀 변신', '인형뽑기', '선물상자 짜잔', '운세 뽑기'];
   var LOW = { '화살 쏘기': 2, '스케치북': 3 };   /* 불꽃놀이 바로 위로 내림 */
   function sectionOf(it) {
     if (/^팬 캐릭터/.test(it.title)) return '팬 캐릭터 API';
@@ -3840,22 +3853,27 @@ footer{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
       {
         title: "멋쟁이 토마토 챌린지",
         desc: "캐릭터가 멋쟁이 토마토 챌린지 춤을 춥니다.\n춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.",
-        price: "100,000"
+        price: "80,000"
       },
       {
         title: "체포하겠어 챌린지",
         desc: "캐릭터가 체포하겠어 챌린지 춤을 춥니다.\n춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.",
-        price: "100,000"
+        price: "80,000"
       },
       {
         title: "다이죠부이데쇼 챌린지",
         desc: "캐릭터가 다이죠부이데쇼 챌린지 춤을 춥니다.\n춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.",
-        price: "100,000"
+        price: "80,000"
       },
       {
         title: "터미널 챌린지",
         desc: "캐릭터가 터미널 챌린지 춤을 춥니다.\n춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.",
-        price: "100,000"
+        price: "80,000"
+      },
+      {
+        title: "사쿠란보 챌린지",
+        desc: "캐릭터가 사쿠란보 챌린지 춤을 춥니다.\n춤과 어울리는 무대, 파티클효과, 카메라 무빙이 포함되어 있습니다.",
+        price: "80,000"
       },
       {
         title: "커스텀 무대 제작",
